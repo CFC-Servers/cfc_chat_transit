@@ -76,6 +76,10 @@ ChatTransit.Send = (data) =>
 
     @WebSocket\write TableToJSON data
 
+teamColorForGroup = (groupName) ->
+    for teamData in *ulx.teams
+        return teamData.color if table.HasValue teamData.groups, groupName
+
 ChatTransit.GetRankColor = (steamID, steamID64) =>
     override = hook.Run "CFC_ChatTransit_GetPlayerColor", steamID, steamID64
     if override
@@ -84,9 +88,9 @@ ChatTransit.GetRankColor = (steamID, steamID64) =>
     user = ULib.ucl.users[steamID]
     groupName = user and user.group or "user"
 
-    team = ULib.ucl.groups[groupName].team
+    color = teamColorForGroup groupName
 
-    return "#{team.color_red} #{team.color_green} #{team.color_blue} 255" if team
+    return "#{color.r} #{color.g} #{color.b} 255" if color
     return "255 255 0 255"
 
 ChatTransit.guard = (f, delay) -> (...) ->
